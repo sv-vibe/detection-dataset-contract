@@ -2,6 +2,27 @@
 
 <!-- version list -->
 
+## v1.0.3 (2026-12-11)
+
+### Bug Fixes
+
+- Expose inline types to installed wheel consumers
+  ([#12](https://github.com/sv-vibe/detection-dataset-contract/pull/12),
+  [`45216bd`](https://github.com/sv-vibe/detection-dataset-contract/commit/45216bd832f9655e315f50d65c337d48ad748f73))
+
+### Build System
+
+- Add prek hooks for file checks, commit subjects and tests
+  ([#8](https://github.com/sv-vibe/detection-dataset-contract/pull/8),
+  [`bde7bb0`](https://github.com/sv-vibe/detection-dataset-contract/commit/bde7bb0145a58e7b8b4a13be44bcf5e32653369f))
+
+### Documentation
+
+- Record current feature decisions and supersede earlier plans
+  ([#11](https://github.com/sv-vibe/detection-dataset-contract/pull/11),
+  [`7f8a872`](https://github.com/sv-vibe/detection-dataset-contract/commit/7f8a872bc0f3135279bf7326cf6f5b86c2a9083d))
+
+
 ## v1.0.2 (2026-12-05)
 
 ### Bug Fixes
