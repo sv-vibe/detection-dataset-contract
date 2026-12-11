@@ -1,0 +1,104 @@
+# detection-dataset-contract checks, run by git through prek (https://prek.j178.dev).
+#
+#   pre-commit  fixers and file-format checks, on the files being committed
+#   commit-msg  Conventional Commits subject
+#   pre-push    read-only versions of the same checks, then the tests
+#
+# The gate, read-only:   prek run --stage pre-push --all-files
+# Apply every fix:       prek run --all-files
+minimum_prek_version = "0.6.0"
+
+# Fixers run at commit and stage what they fix; each has a check-only twin at push.
+# The release job writes CHANGELOG.md.
+[[repos]]
+repo = "builtin"
+
+[[repos.hooks]]
+id = "trailing-whitespace"
+args = ["--markdown-linebreak-ext=md"]
+exclude = '^CHANGELOG\.md$'
+stages = ["pre-commit"]
+stage_fixed = true
+
+[[repos.hooks]]
+id = "trailing-whitespace"
+alias = "trailing-whitespace-check"
+args = ["--markdown-linebreak-ext=md", "--check"]
+exclude = '^CHANGELOG\.md$'
+stages = ["pre-push"]
+
+[[repos.hooks]]
+id = "end-of-file-fixer"
+exclude = '^CHANGELOG\.md$'
+stages = ["pre-commit"]
+stage_fixed = true
+
+[[repos.hooks]]
+id = "end-of-file-fixer"
+alias = "end-of-file-fixer-check"
+args = ["--check"]
+exclude = '^CHANGELOG\.md$'
+stages = ["pre-push"]
+
+[[repos.hooks]]
+id = "check-merge-conflict"
+stages = ["pre-commit", "pre-push"]
+
+[[repos.hooks]]
+id = "check-added-large-files"
+stages = ["pre-commit", "pre-push"]
+
+[[repos.hooks]]
+id = "check-toml"
+stages = ["pre-commit", "pre-push"]
+
+[[repos.hooks]]
+id = "check-yaml"
+stages = ["pre-commit", "pre-push"]
+
+[[repos.hooks]]
+id = "check-json"
+stages = ["pre-commit", "pre-push"]
+
+# The eleven Conventional Commits types with an optional scope and !, and git's
+# own Merge, Revert, fixup! and squash! subjects.
+[[repos.hooks]]
+id = "require-pattern"
+alias = "conventional-commit"
+name = "commit subject is type(scope)!: subject"
+args = ["--multiline", '\A(?:(?:feat|fix|perf|docs|refactor|test|build|ci|chore|style|revert)(?:\([^()\r\n]+\))?!?: \S[^\r\n]*|Merge [^\r\n]+|Revert "[^\r\n]+"|(?:fixup|squash)! [^\r\n]+)$']
+stages = ["commit-msg"]
+
+[[repos]]
+repo = "local"
+
+# The package and its tests use only the standard library, so there is no environment
+# to sync: uv supplies the lowest supported Python and the tests import from src/.
+[[repos.hooks]]
+id = "unittest"
+name = "python -m unittest"
+language = "system"
+entry = "uv run --no-project --python 3.12 python -m unittest discover -s tests"
+env = { PYTHONPATH = "src" }
+files = '^(src/|tests/|pyproject\.toml$|prek\.toml$)'
+include_deleted = true
+pass_filenames = false
+stages = ["pre-push"]
+
+# The hooks above read the working tree, and git pushes commits. A difference
+# between the two means the checks did not see what is being pushed.
+[[repos.hooks]]
+id = "clean-tree"
+name = "working tree matches the commit"
+language = "system"
+shell = "bash"
+entry = """
+dirty=$(git status --porcelain)
+test -z "$dirty" && exit 0
+echo "Uncommitted or untracked files; commit, stash (git stash -u) or ignore them, then push again:"
+echo "$dirty"
+exit 1
+"""
+always_run = true
+pass_filenames = false
+stages = ["pre-push"]
