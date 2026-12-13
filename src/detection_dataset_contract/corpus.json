@@ -435,5 +435,60 @@
       ]
     ],
     "error": "basename"
+  },
+  {
+    "name": "coincident boxes with different literal labels",
+    "preparation": "preserve literal label identity before evaluation",
+    "published": "accept",
+    "rows": [
+      [
+        "a.png",
+        "images/a.png",
+        "007",
+        "0",
+        "0",
+        "10",
+        "10",
+        "test"
+      ],
+      [
+        "a.png",
+        "images/a.png",
+        "7",
+        "0",
+        "0",
+        "10",
+        "10",
+        "test"
+      ]
+    ]
+  },
+  {
+    "name": "coincident boxes with the same literal label",
+    "preparation": "preserve literal label identity before evaluation",
+    "published": "reject",
+    "rows": [
+      [
+        "a.png",
+        "images/a.png",
+        "007",
+        "0",
+        "0",
+        "10",
+        "10",
+        "test"
+      ],
+      [
+        "a.png",
+        "images/a.png",
+        "007",
+        "0",
+        "0",
+        "10",
+        "10",
+        "test"
+      ]
+    ],
+    "error": "duplicate annotation"
   }
 ]
