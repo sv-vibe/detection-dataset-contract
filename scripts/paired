@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Run a command in a consumer with the unreleased sibling contracts.
+# The consumer's locked development environment supplies its other dependencies.
+set -euo pipefail
+unset UV_PROJECT_ENVIRONMENT
+contract="$(cd "$(dirname "$0")/.." && pwd -P)"
+if [[ $# == 0 || ! -f pyproject.toml || ! -x .venv/bin/python ]]; then
+    echo "Run from a synced consumer checkout: ../detection-dataset-contract/scripts/paired python -m pytest" >&2
+    exit 2
+fi
+sources=(--with-editable "$contract")
+if grep -q '^name = "cy-training-pipelines"$' pyproject.toml; then
+    metrics="$(dirname "$contract")/digital-metrics"
+    test -f "$metrics/src/digital_metrics/__init__.py" || { echo "Missing digital-metrics checkout" >&2; exit 2; }
+    sources+=(--with-editable "$metrics")
+fi
+# A console script's own shebang would select the original base interpreter.
+case "$1" in
+    cveta2|cy|cy-*|pytest)
+        command_path=".venv/bin/$1"
+        shift
+        set -- python "$command_path" "$@"
+        ;;
+esac
+exec uv run --frozen --no-sync "${sources[@]}" -- "$@"

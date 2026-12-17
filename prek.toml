@@ -72,15 +72,12 @@ stages = ["commit-msg"]
 [[repos]]
 repo = "local"
 
-# The package and its tests use only the standard library, so there is no environment
-# to sync: uv supplies the lowest supported Python and the tests import from src/.
 [[repos.hooks]]
 id = "unittest"
 name = "python -m unittest"
 language = "system"
-entry = "uv run --no-project --python 3.12 python -m unittest discover -s tests"
-env = { PYTHONPATH = "src" }
-files = '^(src/|tests/|pyproject\.toml$|prek\.toml$)'
+entry = "uv run --locked --python 3.12 python -m unittest discover -s tests"
+files = '^(src/|tests/|pyproject\.toml$|uv\.lock$|prek\.toml$)'
 include_deleted = true
 pass_filenames = false
 stages = ["pre-push"]
