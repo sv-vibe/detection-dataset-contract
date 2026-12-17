@@ -1,12 +1,42 @@
 # Контракт наборов данных для детекции
 
-Пакет `detection-dataset-contract` определяет формат опубликованных аннотаций v1 для cveta2 и clearml-yolo и ставится с [PyPI](https://pypi.org/project/detection-dataset-contract/).
+Пакет `detection-dataset-contract` задаёт формат таблиц и правила проверки разметки для cveta2, clearml-yolo и digital-metrics. Схемы используют Pandera и pandas. Для работы с таблицами не нужны CVAT, ClearML, GPU или доступ к изображениям.
+
+Установка с [PyPI](https://pypi.org/project/detection-dataset-contract/)
 
 ```bash
 python -m pip install detection-dataset-contract
 ```
 
-Функция `classify_inventory` принимает полный перечень относительных имён файлов. Поддерживаются отдельный `dataset.csv`, комплект с `dataset.yaml` и `tasks.yaml`, а также тот же комплект с `sources.tar.gz`. Для комплектов передайте разобранный исходный YAML в `validate_bundle_version`. Обязательное поле верхнего уровня `schema_version` содержит целое число 1.
+## Передача датасета
+
+Передайте в `classify_inventory` полный перечень относительных имён из версии ClearML. Для комплектов передайте тип комплекта и разобранный YAML в `validate_bundle_version`.
+
+| Результат | Файлы | Проверка метаданных |
+|---|---|---|
+| `csv` | `dataset.csv` | Не требуется |
+| `managed` | `dataset.csv`, `dataset.yaml`, `tasks.yaml` | Целое `schema_version: 1` |
+| `upload` | Те же файлы и `sources.tar.gz` | Целое `schema_version: 1` |
+| `managed_v2` | `dataset.csv`, `dataset.yaml`, `snapshot.yaml`, `tasks.csv`, `classes.yaml`, архивы в `extended/` | Версия определения 2, версия снимка 4, порядок источников и точный состав архивов |
+
+Для управляемого датасета передайте `validate_bundle_version(definition, inventory=kind, snapshot=snapshot, names=names)`. Загрузка всех архивов для обучения не требуется. cveta2 дополнительно проверяет содержимое каждого архива при сборке и получении версии.
+
+## Чтение разметки
+
+```python
+from pathlib import Path
+
+from detection_dataset_contract import read_published_csv
+
+path = Path("dataset.csv").resolve()
+dataset = read_published_csv(
+    path.read_bytes(), resolve_path=lambda name: (path.parent / name).resolve()
+)
+original = dataset.frame()
+training = dataset.execution_frame()
+```
+
+`dataset.sha256` относится к тем же байтам, из которых получены строки. В `original` все ячейки остаются строками. В `training` координаты числовые, метки `007`, `7` и `NA` сохраняются. Изменения в одной таблице не затрагивают другую. После правок прочитайте файл заново.
 
 Функция `validate_rows` принимает заголовок и строки из `csv.reader`. Обязательные поля перечислены в `REQUIRED_COLUMNS`. Дополнительные именованные столбцы разрешены. Передавайте идентификаторы и координаты исходными строками. Координаты задают углы рамки в пикселях. Фон обозначается пустой меткой и четырьмя пустыми координатами. Итоговые выборки — `train`, `val`, `test`.
 

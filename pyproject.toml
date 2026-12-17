@@ -5,10 +5,14 @@ build-backend = "uv_build"
 [project]
 name = "detection-dataset-contract"
 version = "1.0.3"
-description = "Published detection dataset CSV and bundle format v1"
+description = "Pandera schemas, CSV readers and format contracts for detection datasets"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1.1",
+    "pandera[pandas]>=0.34.1,<0.35",
+]
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Buckanov Nikita" }]
@@ -34,9 +38,12 @@ commit_message = "chore(release): {version}"
 # Author, committer and tagger of the release commit and annotated tag.
 commit_author = "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
 no_git_verify = false
-# semantic-release runs only in GitHub Actions (.github/workflows/release.yml). It has
-# no build command: it stamps the version file and the changelog and pushes the release
-# commit and tag. The tag starts .github/workflows/pypi.yml, which builds and uploads.
+# Refresh only this package after semantic-release stamps the version.
+# The separate tag workflow builds and uploads the distribution.
+build_command = """
+    uv lock --upgrade-package "$PACKAGE_NAME"
+    git add uv.lock
+"""
 
 [tool.semantic_release.commit_parser_options]
 # GitHub squash merges list the merged commits in the body; read each one, so a PR
