@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v1.1.0 (2026-12-17)
+
+### Features
+
+- Centralize detection dataset validation in Pandera
+  ([#14](https://github.com/sv-vibe/detection-dataset-contract/pull/14),
+  [`91df7ae`](https://github.com/sv-vibe/detection-dataset-contract/commit/91df7ae8796fb31d13c56fb7a4aad61cd7be6405))
+
+### Testing
+
+- Pin literal label identity across overlapping annotations
+  ([#13](https://github.com/sv-vibe/detection-dataset-contract/pull/13),
+  [`6676657`](https://github.com/sv-vibe/detection-dataset-contract/commit/6676657db70ca74752607e4d13b079e46d7d7d6b))
+
+
 ## v1.0.3 (2026-12-11)
 
 ### Bug Fixes
