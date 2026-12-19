@@ -11,7 +11,7 @@ requires-python = ">=3.12"
 dependencies = [
     "numpy>=1.26",
     "pandas>=2.1.1",
-    "pandera[pandas]>=0.34.1,<0.35",
+    "pandera[pandas]>=0.34.1,<0.37",
 ]
 license = "MIT"
 license-files = ["LICENSE"]
