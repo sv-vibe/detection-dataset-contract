@@ -1,27 +1,25 @@
-# Контракт наборов данных для детекции
+# detection-dataset-contract
 
-Пакет `detection-dataset-contract` задаёт формат таблиц и правила проверки разметки для cveta2, clearml-yolo и digital-metrics. Схемы используют Pandera и pandas. Для работы с таблицами не нужны CVAT, ClearML, GPU или доступ к изображениям.
+**English** · [Русский](./README.ru.md) · [Latviešu](./README.lv.md)
 
-Установка с [PyPI](https://pypi.org/project/detection-dataset-contract/)
+Validate detection annotations for cveta2, clearml-yolo and digital-metrics using pandas and Pandera. Table validation runs without CVAT, ClearML, a GPU or image access.
 
 ```bash
 python -m pip install detection-dataset-contract
 ```
 
-## Передача датасета
+## Identify a dataset
 
-Передайте в `classify_inventory` полный перечень относительных имён из версии ClearML. Для комплектов передайте тип комплекта и разобранный YAML в `validate_bundle_version`.
+Pass all relative filenames of a ClearML version to `classify_inventory`. For bundles, pass the parsed YAML and inventory type to `validate_bundle_version`.
 
-| Результат | Файлы | Проверка метаданных |
+| Type | Files | Version |
 |---|---|---|
-| `csv` | `dataset.csv` | Не требуется |
-| `managed` | `dataset.csv`, `dataset.yaml`, `tasks.yaml` | Целое `schema_version: 1` |
-| `upload` | Те же файлы и `sources.tar.gz` | Целое `schema_version: 1` |
-| `managed_v2` | `dataset.csv`, `dataset.yaml`, `snapshot.yaml`, `tasks.csv`, `classes.yaml`, архивы в `extended/` | Версия определения 2, версия снимка 4, порядок источников и точный состав архивов |
+| `csv` | `dataset.csv` | — |
+| `managed` | `dataset.csv`, `dataset.yaml`, `tasks.yaml` | 1 |
+| `upload` | `managed` + `sources.tar.gz` | 1 |
+| `managed_v2` | `dataset.csv`, `dataset.yaml`, `snapshot.yaml`, `tasks.csv`, `classes.yaml`, `extended/` | `dataset.yaml` 2, `snapshot.yaml` 4 |
 
-Для управляемого датасета передайте `validate_bundle_version(definition, inventory=kind, snapshot=snapshot, names=names)`. Загрузка всех архивов для обучения не требуется. cveta2 дополнительно проверяет содержимое каждого архива при сборке и получении версии.
-
-## Чтение разметки
+## Read annotations
 
 ```python
 from pathlib import Path
@@ -36,15 +34,6 @@ original = dataset.frame()
 training = dataset.execution_frame()
 ```
 
-`dataset.sha256` относится к тем же байтам, из которых получены строки. В `original` все ячейки остаются строками. В `training` координаты числовые, метки `007`, `7` и `NA` сохраняются. Изменения в одной таблице не затрагивают другую. После правок прочитайте файл заново.
+`original` retains strings. In `training`, coordinates are numeric and labels such as `007`, `7` and `NA` remain distinct. The two tables are independent. Read the file again after edits. `dataset.sha256` identifies the bytes read.
 
-Функция `validate_rows` принимает заголовок и строки из `csv.reader`. Обязательные поля перечислены в `REQUIRED_COLUMNS`. Дополнительные именованные столбцы разрешены. Передавайте идентификаторы и координаты исходными строками. Координаты задают углы рамки в пикселях. Фон обозначается пустой меткой и четырьмя пустыми координатами. Итоговые выборки — `train`, `val`, `test`.
-
-Приложение передаёт в `resolve_path` функцию разрешения путей относительно исходного CSV и при необходимости — `image_size`, возвращающую пару «ширина, высота» для разрешённого пути. Без этих аргументов проверяются лексические POSIX-пути и геометрия рамок без верхней границы изображения. Нарушение формата вызывает `ContractError`. Проверки готовности к обучению, чтение изображений и исправление исходных данных выполняются в приложениях.
-
-Корпус примеров входит в пакет как `corpus.json`. Для каждого случая указаны назначение на этапе подготовки и ожидаемый итог проверки при публикации.
-Для воспроизведения проверки границ возьмите размеры из поля `image_sizes` примера. Ключом служит POSIX-путь из CSV, значением — пара целых чисел «ширина, высота».
-
-[Архитектурное решение](docs/adr/README.md) и [план проверки совместимости](docs/plans/current-state.md).
-
-При совпадении координат метки `007` и `7` задают разные аннотации. Повтор той же метки с теми же координатами считается дубликатом. Правила удаления похожих рамок при оценке модели применяются отдельно от проверки публикуемого набора.
+Pass the header and string rows from `csv.reader` to `validate_rows`. Include `REQUIRED_COLUMNS` and use pixel coordinates. For background, leave the label and all four coordinates empty. Repeating the same label and coordinates for an image raises `ContractError`. Supply `resolve_path` and `image_size` to check image bounds. Use `train`, `val` or `test` for final splits. See `corpus.json` for test cases.
