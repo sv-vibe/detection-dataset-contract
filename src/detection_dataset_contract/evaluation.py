@@ -207,6 +207,10 @@ def box_geometry(boxes: pd.DataFrame) -> BoxGeometry:
 def valid_row_index(index: pd.Index) -> bool:
     if isinstance(index, pd.RangeIndex):
         return -1 not in index
+    # Filtering often leaves sparse numeric IDs. NumPy-backed numbers are
+    # scalar labels, so they cannot contain missing tuple components.
+    if isinstance(index.dtype, np.dtype) and index.dtype.kind in "iuf":
+        return index.is_unique and not index.hasnans and -1 not in index
     return index.is_unique and not any(_missing_index_part(key) or key == -1 for key in index)
 
 
