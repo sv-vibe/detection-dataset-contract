@@ -1,9 +1,14 @@
 """Verification profiles share checks without dropping positions, cells or stricter rules."""
 
 import unittest
+from decimal import Decimal
+from fractions import Fraction
+from unittest.mock import patch
 
+import numpy as np
 import pandas as pd
 
+from detection_dataset_contract.cells import is_missing, number
 from detection_dataset_contract.columns import BOX_COLUMNS
 from detection_dataset_contract.verification import (
     managed_fields,
@@ -26,6 +31,35 @@ _BOX = {
 
 
 class VerificationTest(unittest.TestCase):
+    def test_native_floats_check_missing_values_without_numpy_dispatch(self) -> None:
+        with patch.object(np, "isnan", wraps=np.isnan) as array_check:
+            self.assertTrue(is_missing(float("nan")))
+            self.assertFalse(is_missing(float("inf")))
+            self.assertFalse(is_missing(0.0))
+        self.assertEqual(array_check.call_count, 0)
+
+    def test_numeric_cells_keep_missing_and_invalid_values_distinct(self) -> None:
+        for cell, missing, parsed in (
+            (0, False, 0.0),
+            (-1.5, False, -1.5),
+            (10**400, False, None),
+            (True, False, None),
+            (np.bool_(False), False, None),
+            (np.int64(2), False, 2.0),
+            (np.float32("nan"), True, None),
+            (float("nan"), True, None),
+            (float("inf"), False, None),
+            (pd.NA, True, None),
+            ("", True, None),
+            ("NA", False, None),
+            ("001", False, 1.0),
+            (Decimal("0.75"), False, 0.75),
+            (Fraction(1, 2), False, 0.5),
+        ):
+            with self.subTest(cell=cell):
+                self.assertEqual(is_missing(cell), missing)
+                self.assertEqual(number(cell), parsed)
+
     def test_shared_fields_match_both_independent_schemas(self) -> None:
         frame = pd.DataFrame(
             [

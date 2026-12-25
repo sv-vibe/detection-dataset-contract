@@ -1,16 +1,19 @@
 """Scientific and publication profiles share row identity and geometry."""
 
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
 import pandera.pandas as pa
 
+from detection_dataset_contract import evaluation
 from detection_dataset_contract.columns import BOX_COLUMNS
 from detection_dataset_contract.evaluation import (
     assign_source_ids,
     normalize_image_ids,
     prepare_scoring_rows,
+    valid_row_index,
     validate_dataframes,
 )
 from detection_dataset_contract.stages import DataFrameValidationError, ValidationStage, schema_for, validate_dataframe
@@ -25,6 +28,31 @@ def truth() -> pd.DataFrame:
 
 
 class EvaluationContracts(unittest.TestCase):
+    def test_numeric_indexes_do_not_scan_individual_row_labels(self) -> None:
+        # Filtering keeps sparse source IDs even when the input had a RangeIndex.
+        index = pd.Index(np.arange(1, 2001, 2))
+        with patch.object(evaluation, "_missing_index_part", wraps=evaluation._missing_index_part) as scalar:
+            self.assertTrue(valid_row_index(index))
+        self.assertEqual(scalar.call_count, 0)
+
+    def test_row_index_preserves_sentinels_and_compound_key_checks(self) -> None:
+        for index, expected in (
+            (pd.Index([], dtype="float64"), True),
+            (pd.Index([-2, 0, 9], dtype="int32"), True),
+            (pd.Index([0, np.iinfo(np.uint64).max], dtype="uint64"), True),
+            (pd.Index([1, 1], dtype="uint32"), False),
+            (pd.Index([2, -1], dtype="int64"), False),
+            (pd.Index([0.25, -1.0], dtype="float32"), False),
+            (pd.Index([0.25, np.nan]), False),
+            (pd.Index([1, pd.NA], dtype="Int64"), False),
+            (pd.Index(["-1", "001"]), True),
+            (pd.MultiIndex.from_tuples([("a", -1), ("b", 0)]), True),
+            (pd.MultiIndex.from_tuples([("a", None)]), False),
+            (pd.Index([("a", (0, np.nan))], tupleize_cols=False), False),
+        ):
+            with self.subTest(index=index):
+                self.assertEqual(valid_row_index(index), expected)
+
     def test_scoring_rows_retain_lexical_evidence_and_explain_every_invalid_box(self) -> None:
         gt = truth()
         rows = pd.concat([gt.drop(columns="source_row_id")] * 6, ignore_index=True)

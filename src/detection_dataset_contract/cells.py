@@ -1,7 +1,7 @@
 """Non-mutating semantic parsers for native and lexical CSV cells."""
 
 from decimal import Decimal, InvalidOperation
-from math import isfinite
+from math import isfinite, isnan
 from numbers import Real
 
 import numpy as np
@@ -19,6 +19,8 @@ def is_missing(value: object) -> bool:
         return True
     if isinstance(value, str):
         return value == ""
+    if type(value) is float:
+        return isnan(value)
     return isinstance(value, (float, np.floating)) and bool(np.isnan(value))
 
 
@@ -36,7 +38,8 @@ def explicitly_true(value: object) -> bool:
 
 def number(value: object) -> float | None:
     """Parse a finite real value without coercing or replacing the source cell."""
-    if isinstance(value, (bool, np.bool_)) or not isinstance(value, (str, Real, Decimal)):
+    # Check common built-in types before the more expensive Real ABC lookup.
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, (str, float, int, Real, Decimal)):
         return None
     try:
         parsed = float(value)
