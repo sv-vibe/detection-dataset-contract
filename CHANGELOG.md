@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v1.1.1 (2026-12-25)
+
+### Documentation
+
+- Add English, Russian and Latvian user guides
+  ([#16](https://github.com/sv-vibe/detection-dataset-contract/pull/16),
+  [`2e9ab83`](https://github.com/sv-vibe/detection-dataset-contract/commit/2e9ab8311e60913a64785e8cfcd013b8fa7e01da))
+
+### Performance Improvements
+
+- **validation**: Speed up numeric row and annotation checks
+  ([#17](https://github.com/sv-vibe/detection-dataset-contract/pull/17),
+  [`4d20cac`](https://github.com/sv-vibe/detection-dataset-contract/commit/4d20cac69f05d26ba1fd0c414c1e27cedf69a92d))
+
+
 ## v1.1.0 (2026-12-17)
 
 ### Features

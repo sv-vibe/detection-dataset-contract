@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "detection-dataset-contract"
-version = "1.1.0"
+version = "1.1.1"
 description = "Pandera schemas, CSV readers and format contracts for detection datasets"
 readme = "README.md"
 requires-python = ">=3.12"
